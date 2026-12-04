@@ -19,6 +19,9 @@ SHOPIFY_CONSUMABLE = {
     '2026-01': 13069, '2026-02': 14413, '2026-03': 17149, '2026-04': 15088,
     '2026-05': 19527, '2026-06': 19436, '2026-07': 21449, '2026-08': 21386,
     '2026-09': 22950, '2026-10': 21954,
+    # Novembre 2026 lu le 4 decembre : H&J 60 24 228 + H&J 2 287 + GB-01 2 492
+    # + WS-01 191 + No-Guilt 21 + 15. Les 1 983 bandanas de Noel sont exclus.
+    '2026-11': 27234,
 }
 # Amazon US, unites commandees (sales_and_traffic_report_by_date)
 AMAZON_DAILY = {
@@ -39,6 +42,8 @@ AMAZON_DAILY = {
  # data/amazon/2026-10.json. Le premier appel revient en "pending" : le
  # rappeler a l identique jusqu a "done", c est la meme requete qui continue.
  '2026-10': None,
+ # Novembre 2026 : lu le 4 decembre via data/amazon/2026-11.json quand Windsor rend.
+ '2026-11': None,
 }
 # Depuis le 23 octobre 2026 : un fichier data/amazon/{YYYY-MM}.json, cle
 # "daily_units_ordered", complete ou remplace l entree du mois sans toucher au
@@ -71,6 +76,8 @@ GORGIAS_TAG = {
  # comparaison vide, jamais zero : un zero se lirait comme "aucun cas tague".
  # La colonne ne sert qu a comparer, le taux publie vient du registre.
  '2026-10': (None, None),
+ # Novembre 2026 : meme cause le 4 decembre, connecteur Gorgias non authentifie.
+ '2026-11': (None, None),
 }
 # Comptages AE du resume de Jamie (seule source pour janvier a avril)
 JAMIE_AE = {'2026-01': 41, '2026-02': 23, '2026-03': 35, '2026-04': 26, '2026-05': 37, '2026-06': 34}
@@ -93,8 +100,8 @@ AE_REGISTER_PINNED = {}
 # chaque semaine par Christine, hors de ce rapport mensuel.
 LOT_ALERT = 10
 
-MONTHS = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10']
-LABELS = {'2026-01':'Jan','2026-02':'Feb','2026-03':'Mar','2026-04':'Apr','2026-05':'May','2026-06':'Jun','2026-07':'Jul','2026-08':'Aug','2026-09':'Sep','2026-10':'Oct'}
+MONTHS = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']
+LABELS = {'2026-01':'Jan','2026-02':'Feb','2026-03':'Mar','2026-04':'Apr','2026-05':'May','2026-06':'Jun','2026-07':'Jul','2026-08':'Aug','2026-09':'Sep','2026-10':'Oct','2026-11':'Nov'}
 
 # ---------------------------------------------------------------- familles QC
 QC_FAMILIES = [
@@ -103,10 +110,13 @@ QC_FAMILIES = [
     ('Crumbling / broken',  r'crumb|crush|powder|dust|broke|break|fell apart|falling apart|smash|in pieces|to pieces|disintegrat|half bag'),
     ('Off smell',           r'smell|odor|odour|ferment|rancid|stale'),
     ('Colour / mould',      r'colou?r|discolo|yellow|mold|mould|spots|way dark|darker'),
-    ('Texture',             r'too hard|too soft|melt|sticky|stuck together|greasy|so dry|very dry|dried out'),
+    # "very hard" / "harden" ajoutes le 4 decembre 2026 apres relecture de la
+    # ligne non classee de novembre : chews qui durcissent apres ouverture.
+    ('Texture',             r'too hard|too soft|very hard|harden|melt|sticky|stuck together|greasy|so dry|very dry|dried out'),
     ('Batch inconsistency', r'different from|completely different|not look or feel|changed the formula|not the same as'),
     ('Refusal to eat',      r"won'?t eat|will not eat|refuse|won'?t touch|not eat them|stopped eating"),
-    ('Packaging / seal',    r'seal|zipper|torn|leak|resealab|bag was open|package.{0,12}damag'),
+    # "came open" ajoute le 4 decembre 2026 (sachet ouvert et renverse, novembre).
+    ('Packaging / seal',    r'seal|zipper|torn|leak|resealab|bag was open|came open|package.{0,12}damag'),
     # "consistently short" / "short 1 or 2 chews" ajoutes apres relecture de la
     # ligne non classee d aout 2026 : un sachet incomplet est un compte manquant,
     # pas un defaut de texture. Mot-cle plutot que classement a la main, pour que
@@ -114,7 +124,7 @@ QC_FAMILIES = [
     # "discrepancy in the quantity" / "contains only" ajoutes le 5 octobre 2026
     # apres relecture de la ligne non classee de septembre : un sachet de 59
     # chews au lieu de 60 est un compte manquant, comme le sachet incomplet d aout.
-    ('Missing / wrong',     r'missing|wrong (item|product)|did ?n.?t receive|did not receive|only received|consistently short|short \d|discrepancy in the quantity|contains only|fewer chews'),
+    ('Missing / wrong',     r'missing|wrong (item|product)|did ?n.?t receive|did not receive|only received|consistently short|short \d|discrepancy in the quantity|contains only|fewer chews|inconsistent amounts?'),
     ('Pending information', r'waiting on customer|awaiting (customer|response)'),
 ]
 
@@ -165,7 +175,13 @@ def load_rows(path, min_cols):
         return out
     text = j['content'] if isinstance(j, dict) and 'content' in j else raw
     if not text.lstrip().startswith(('Previous', 'Friday', 'Date', ',', '"')):
-        text = base64.b64decode(text).decode('utf-8')
+        # 4 decembre 2026 : l export QCRS commence desormais par un autre
+        # en-tete. Un CSV deja decode contient des caracteres hors base64 :
+        # on ne decode que si le texte est bien du base64.
+        try:
+            text = base64.b64decode(text, validate=True).decode('utf-8')
+        except ValueError:
+            pass
     for c in csv.reader(io.StringIO(text)):
         c = [x.strip() for x in c]
         if len(c) >= min_cols and month_of(c[1]):
