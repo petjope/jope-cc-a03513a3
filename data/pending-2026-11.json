@@ -1,7 +1,7 @@
 {
   "month": "2026-11",
   "published": "2026-12-04",
-  "last_check": "2026-12-04",
+  "last_check": "2026-12-05",
   "last_refresh": null,
   "sources": {
     "gorgias": {
@@ -9,8 +9,8 @@
       "provider": "Jeremy, connector authorisation",
       "where": "Gorgias connector, warehouse gaia.tickets, canonical queries A to F (and the potential customer query H)",
       "check": "mcp get_gaia_instructions then query A returns rows instead of 'needs you to sign in again'",
-      "checked_on": "2026-12-04",
-      "last_seen": "get_gaia_instructions answered 'needs you to sign in again' on 2026-12-04 and the server dropped out of the session, as on every probe since 2026-11-05",
+      "checked_on": "2026-12-05",
+      "last_seen": "get_gaia_instructions answered 'needs you to sign in again' on 2026-12-05 and the server dropped out of the session, as on every probe since 2026-11-05",
       "note": "November was never read, so there is no published level to protect: the refresh fills these cards once and that first read becomes the frozen value. verify_refresh.py allows this only while the KPI still reads 'pending'.",
       "fills": [
         "executive KPIs: Contact rate, Tickets replied, Jay solo share, PC conversion",
@@ -28,8 +28,8 @@
       "where": "Drive folder 1e9uuNpdq6vDLklJaNFohT9iIX8kiepRX (Call Metrics 2026 from FreedomVoice)",
       "baseline_modified": "2026-09-01T21:11:50Z",
       "check": "a generalStats*.xls and userStatisticsReport*.xls pair with modifiedTime after baseline_modified whose period covers 2026-11-01 to 2026-11-30 (build_calls_data.py --month 2026-11 --history data/calls-history.json)",
-      "checked_on": "2026-12-04",
-      "last_seen": "search of the folder and subfolders for anything modified after baseline_modified returned only the Call Metrics sheet itself (2026-09-01T21:11:50Z). No September, October or November export.",
+      "checked_on": "2026-12-05",
+      "last_seen": "2026-12-05: search of the folder and subfolders for anything modified after baseline_modified returned only the Call Metrics sheet itself (2026-09-01T21:11:50Z). No September, October or November export.",
       "note": "If September or October pairs appear, run build_calls_data.py for those months too so the history keeps them."
     },
     "manual": {
@@ -37,24 +37,24 @@
       "provider": "Zach via Jeremy",
       "where": "data/manual-2026-11.md",
       "check": "file exists",
-      "checked_on": "2026-12-04",
-      "last_seen": "no manual file since data/manual-2026-07.md"
+      "checked_on": "2026-12-05",
+      "last_seen": "2026-12-05: no data/manual-2026-11.md; no manual file since data/manual-2026-07.md"
     },
     "outbound_sheet": {
       "status": "pending",
       "provider": "Christine",
       "where": "unknown, no link received",
       "check": "a spreadsheet id written in this entry under sheet_id, then read through Jope_Sheets",
-      "checked_on": "2026-12-04",
-      "last_seen": "no sheet_id"
+      "checked_on": "2026-12-05",
+      "last_seen": "2026-12-05: no sheet_id"
     },
     "returns": {
       "status": "pending",
       "provider": "Zach",
       "where": "Return Tracker 1MZUaVb4ItBVgc8SwQ6EF6LEQDk8YGUr3wQ5w8DJD_zk, tab Returns, column A via Jope_Sheets read_range (full CSV export via Drive download_file_content as cross-check, columns A and I only)",
       "check": "November dated rows back to a normal volume (October 183 dated) and, ideally, the tab sorted by Date descending again so RTS rows can be placed",
-      "checked_on": "2026-12-04",
-      "last_seen": "2,115 rows; tab no longer sorted by Date; dated rows Jun 139, Jul 205, Aug 203, Sep 173, Oct 183, Nov 19; 240 RTS rows not attributable without the sort",
+      "checked_on": "2026-12-05",
+      "last_seen": "2026-12-05: Returns!A1:A2500 read via Jope_Sheets; tab still not sorted by Date; November dated rows still 19 (first two rows now dated Dec 1 and Dec 2); RTS rows still not attributable without the sort",
       "note": "Page shows the return rate as pending. Do not publish 19 labels as November's count."
     },
     "amazon": {
